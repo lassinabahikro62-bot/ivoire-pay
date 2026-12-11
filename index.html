@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0866e9">
+<title>IVOIRE PAY</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+font-family:Arial,sans-serif;
+background:#f3f6fc;
+color:#15243b;
+padding-bottom:85px
+}
+header{
+background:#0866e9;
+color:white;
+padding:25px 20px 35px;
+border-radius:0 0 25px 25px
+}
+.logo{font-size:23px;font-weight:800}
+.logo span{color:#a9d6ff}
+.welcome{margin-top:25px;font-size:14px;opacity:.85}
+.balance{
+margin-top:15px;
+font-size:35px;
+font-weight:bold
+}
+.balance small{font-size:16px}
+main{padding:20px;max-width:600px;margin:auto}
+.actions{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:12px;
+margin-top:-5px
+}
+.action{
+background:white;
+padding:18px 5px;
+border-radius:17px;
+text-align:center;
+box-shadow:0 4px 15px #14294b10;
+cursor:pointer;
+border:0;
+color:#0866e9;
+font-size:14px
+}
+.action b{display:block;font-size:25px;margin-bottom:9px}
+h3{margin:28px 0 15px}
+.card{
+background:white;
+padding:18px;
+border-radius:17px;
+margin-bottom:12px;
+box-shadow:0 4px 15px #14294b09
+}
+.transaction{
+display:flex;
+align-items:center;
+justify-content:space-between;
+padding:13px 0;
+border-bottom:1px solid #edf0f5;
+font-size:14px
+}
+.transaction:last-child{border:0}
+.amount{font-weight:bold}
+.positive{color:#159b68}
+.negative{color:#e34c55}
+nav{
+position:fixed;
+bottom:0;
+left:0;
+right:0;
+background:white;
+display:flex;
+justify-content:space-around;
+padding:15px 5px;
+box-shadow:0 -3px 15px #0000000b
+}
+nav button{
+border:0;background:none;
+color:#75849a;font-size:12px
+}
+nav button.active{color:#0866e9;font-weight:bold}
+button{cursor:pointer}
+.modal{
+display:none;
+position:fixed;
+inset:0;
+background:#0008;
+align-items:center;
+justify-content:center;
+padding:20px;
+z-index:5
+}
+.modal-content{
+background:white;
+width:100%;
+max-width:400px;
+padding:24px;
+border-radius:20px
+}
+input{
+width:100%;
+padding:14px;
+border:1px solid #dce3ef;
+border-radius:10px;
+margin:10px 0
+}
+.primary{
+background:#0866e9;
+color:white;
+border:0;
+padding:14px;
+border-radius:11px;
+width:100%;
+font-weight:bold
+}
+.close{float:right;border:0;background:none;font-size:22px}
+.notice{font-size:12px;color:#738197;margin-top:15px}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">IVOIRE <span>PAY</span></div>
+<div class="welcome">Bienvenue sur votre portefeuille</div>
+<div class="balance" id="balance">25 000 <small>FCFA</small></div>
+</header>
+
+<main>
+
+<div class="actions">
+<button class="action" onclick="openModal('send')">
+<b>↗</b>Envoyer
+</button>
+<button class="action" onclick="openModal('receive')">
+<b>↙</b>Recevoir
+</button>
+<button class="action" onclick="openModal('qr')">
+<b>▦</b>QR Code
+</button>
+</div>
+
+<h3>Mon portefeuille</h3>
+<div class="card">
+<p>Solde disponible</p>
+<h2 id="wallet">25 000 FCFA</h2>
+<p class="notice">Compte de démonstration uniquement</p>
+</div>
+
+<h3>Transactions récentes</h3>
+<div class="card" id="history">
+<p class="notice">Aucune transaction pour le moment.</p>
+</div>
+
+<div class="notice">
+IVOIRE PAY DEMO — Aucun argent réel n'est transféré.
+</div>
+
+</main>
+
+<nav>
+<button class="active">⌂<br>Accueil</button>
+<button onclick="openModal('send')">↗<br>Envoyer</button>
+<button onclick="openModal('history')">▤<br>Historique</button>
+<button onclick="openModal('profile')">●<br>Profil</button>
+</nav>
+
+<div class="modal" id="modal">
+<div class="modal-content">
+<button class="close" onclick="closeModal()">×</button>
+<div id="modalBody"></div>
+</div>
+</div>
+
+<script>
+let balance=25000;
+let transactions=[];
+
+function format(n){
+return n.toLocaleString("fr-FR")+" FCFA";
+}
+
+function update(){
+document.getElementById("balance").innerHTML=
+format(balance);
+document.getElementById("wallet").textContent=
+format(balance);
+
+let history=document.getElementById("history");
+
+if(!transactions.length){
+history.innerHTML='<p class="notice">Aucune transaction pour le moment.</p>';
+return;
+}
+
+history.innerHTML=transactions.map(t=>`
+<div class="transaction">
+<span>${t.name}</span>
+<span class="amount negative">-${format(t.amount)}</span>
+</div>
+`).join("");
+}
+
+function openModal(type){
+let body=document.getElementById("modalBody");
+
+if(type==="send"){
+body.innerHTML=`
+<h3>Envoyer de l'argent</h3>
+<p>Simulation de transfert</p>
+<input id="phone" placeholder="Numéro fictif du destinataire">
+<input id="amount" type="number" placeholder="Montant en FCFA">
+<button class="primary" onclick="sendMoney()">Confirmer</button>
+`;
+}
+
+else if(type==="receive"){
+body.innerHTML=`
+<h3>Recevoir de l'argent</h3>
+<p>Votre compte de démonstration</p>
+<h2>IVOIRE PAY</h2>
+<p>Réception réelle désactivée.</p>
+`;
+}
+
+else if(type==="qr"){
+body.innerHTML=`
+<h3>Paiement QR</h3>
+<p>Fonction de démonstration à développer.</p>
+`;
+}
+
+else if(type==="history"){
+body.innerHTML=`
+<h3>Historique</h3>
+<p>Consultez vos opérations sur l'écran d'accueil.</p>
+`;
+}
+
+else{
+body.innerHTML=`
+<h3>Mon profil</h3>
+<p>Utilisateur de démonstration</p>
+<p>IVOIRE PAY</p>
+`;
+}
+
+document.getElementById("modal").style.display="flex";
+}
+
+function closeModal(){
+document.getElementById("modal").style.display="none";
+}
+
+function sendMoney(){
+let phone=document.getElementById("phone").value.trim();
+let amount=Number(document.getElementById("amount").value);
+
+if(!phone||!Number.isFinite(amount)||amount<=0){
+alert("Veuillez remplir correctement les champs.");
+return;
+}
+
+if(amount>balance){
+alert("Solde de démonstration insuffisant.");
+return;
+}
+
+balance-=amount;
+transactions.unshift({
+name:"Envoi simulé à "+phone,
+amount:amount
+});
+
+update();
+closeModal();
+alert("Simulation réussie ! Aucun argent réel transféré.");
+}
+
+update();
+</script>
+
+</body>
+</html>
