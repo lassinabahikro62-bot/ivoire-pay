@@ -3,287 +3,306 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#0866e9">
 <title>IVOIRE PAY</title>
 
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
+*{box-sizing:border-box}
 body{
-font-family:Arial,sans-serif;
-background:#f3f6fc;
-color:#15243b;
-padding-bottom:85px
+ margin:0;font-family:Arial,sans-serif;
+ background:#f2f5fb;color:#17243b;
 }
 header{
-background:#0866e9;
-color:white;
-padding:25px 20px 35px;
-border-radius:0 0 25px 25px
+ background:#0866e9;color:white;
+ padding:28px 20px;border-radius:0 0 25px 25px;
 }
-.logo{font-size:23px;font-weight:800}
+.logo{font-size:25px;font-weight:900}
 .logo span{color:#a9d6ff}
-.welcome{margin-top:25px;font-size:14px;opacity:.85}
-.balance{
-margin-top:15px;
-font-size:35px;
-font-weight:bold
-}
-.balance small{font-size:16px}
-main{padding:20px;max-width:600px;margin:auto}
-.actions{
-display:grid;
-grid-template-columns:repeat(3,1fr);
-gap:12px;
-margin-top:-5px
-}
-.action{
-background:white;
-padding:18px 5px;
-border-radius:17px;
-text-align:center;
-box-shadow:0 4px 15px #14294b10;
-cursor:pointer;
-border:0;
-color:#0866e9;
-font-size:14px
-}
-.action b{display:block;font-size:25px;margin-bottom:9px}
-h3{margin:28px 0 15px}
+main{max-width:480px;margin:35px auto;padding:20px}
 .card{
-background:white;
-padding:18px;
-border-radius:17px;
-margin-bottom:12px;
-box-shadow:0 4px 15px #14294b09
+ background:white;padding:25px;border-radius:20px;
+ box-shadow:0 5px 25px #0000000c;
 }
-.transaction{
-display:flex;
-align-items:center;
-justify-content:space-between;
-padding:13px 0;
-border-bottom:1px solid #edf0f5;
-font-size:14px
-}
-.transaction:last-child{border:0}
-.amount{font-weight:bold}
-.positive{color:#159b68}
-.negative{color:#e34c55}
-nav{
-position:fixed;
-bottom:0;
-left:0;
-right:0;
-background:white;
-display:flex;
-justify-content:space-around;
-padding:15px 5px;
-box-shadow:0 -3px 15px #0000000b
-}
-nav button{
-border:0;background:none;
-color:#75849a;font-size:12px
-}
-nav button.active{color:#0866e9;font-weight:bold}
-button{cursor:pointer}
-.modal{
-display:none;
-position:fixed;
-inset:0;
-background:#0008;
-align-items:center;
-justify-content:center;
-padding:20px;
-z-index:5
-}
-.modal-content{
-background:white;
-width:100%;
-max-width:400px;
-padding:24px;
-border-radius:20px
-}
+h2{margin-top:0}
 input{
-width:100%;
-padding:14px;
-border:1px solid #dce3ef;
-border-radius:10px;
-margin:10px 0
+ width:100%;padding:15px;margin:9px 0;
+ border:1px solid #dce3ef;border-radius:10px;
+ font-size:15px;
 }
-.primary{
-background:#0866e9;
-color:white;
-border:0;
-padding:14px;
-border-radius:11px;
-width:100%;
-font-weight:bold
+button{
+ cursor:pointer;border:0;border-radius:11px;
+ padding:14px;font-weight:bold;
 }
-.close{float:right;border:0;background:none;font-size:22px}
-.notice{font-size:12px;color:#738197;margin-top:15px}
+.primary{background:#0866e9;color:white;width:100%;margin-top:12px}
+.secondary{background:#eaf2ff;color:#0866e9;width:100%;margin-top:10px}
+.link{
+ color:#0866e9;background:none;
+ display:block;margin:15px auto;
+}
+.hidden{display:none!important}
+.message{font-size:14px;margin-top:15px;line-height:1.5}
+.success{color:#16845b}
+.error{color:#d33}
+.balance{
+ background:#0866e9;color:white;
+ padding:25px;border-radius:18px;margin:20px 0;
+}
+.balance h1{font-size:32px}
+.actions{display:flex;gap:10px}
+.actions button{flex:1;background:#eaf2ff;color:#0866e9}
+.transaction{
+ padding:15px 0;border-bottom:1px solid #eee;
+ font-size:14px;
+}
 </style>
 </head>
 
 <body>
 
 <header>
-<div class="logo">IVOIRE <span>PAY</span></div>
-<div class="welcome">Bienvenue sur votre portefeuille</div>
-<div class="balance" id="balance">25 000 <small>FCFA</small></div>
+ <div class="logo">IVOIRE <span>PAY</span></div>
+ <p>Votre portefeuille numérique</p>
 </header>
 
 <main>
 
-<div class="actions">
-<button class="action" onclick="openModal('send')">
-<b>↗</b>Envoyer
-</button>
-<button class="action" onclick="openModal('receive')">
-<b>↙</b>Recevoir
-</button>
-<button class="action" onclick="openModal('qr')">
-<b>▦</b>QR Code
-</button>
-</div>
+<!-- AUTHENTIFICATION -->
 
-<h3>Mon portefeuille</h3>
-<div class="card">
-<p>Solde disponible</p>
-<h2 id="wallet">25 000 FCFA</h2>
-<p class="notice">Compte de démonstration uniquement</p>
-</div>
+<section id="auth" class="card">
+ <h2 id="authTitle">Bienvenue !</h2>
+ <p id="authDescription">Connectez-vous à votre espace.</p>
 
-<h3>Transactions récentes</h3>
-<div class="card" id="history">
-<p class="notice">Aucune transaction pour le moment.</p>
-</div>
+ <div id="nameField" class="hidden">
+  <input id="name" placeholder="Votre nom complet">
+ </div>
 
-<div class="notice">
-IVOIRE PAY DEMO — Aucun argent réel n'est transféré.
-</div>
+ <input id="email" type="email" placeholder="Adresse e-mail" autocomplete="email">
+
+ <input id="password" type="password"
+ placeholder="Mot de passe" autocomplete="current-password">
+
+ <button id="mainButton" class="primary">
+  Se connecter
+ </button>
+
+ <button id="switchButton" class="link">
+  Créer un compte
+ </button>
+
+ <p id="message" class="message"></p>
+</section>
+
+<!-- TABLEAU DE BORD -->
+
+<section id="dashboard" class="hidden">
+
+ <h2>Bonjour, <span id="username">Utilisateur</span> !</h2>
+
+ <div class="balance">
+  <p>Solde de démonstration</p>
+  <h1>25 000 FCFA</h1>
+  <small>Aucun argent réel disponible</small>
+ </div>
+
+ <div class="actions">
+  <button onclick="demo('Envoi')">↗ Envoyer</button>
+  <button onclick="demo('Réception')">↙ Recevoir</button>
+ </div>
+
+ <h3>Mon compte</h3>
+ <div class="card">
+  <p id="userEmail"></p>
+  <p>Compte de démonstration IVOIRE PAY</p>
+  <button id="logout" class="secondary">
+   Se déconnecter
+  </button>
+ </div>
+
+ <h3>Activité</h3>
+ <div id="activity" class="card">
+  <p>Aucune opération enregistrée.</p>
+ </div>
+
+</section>
 
 </main>
 
-<nav>
-<button class="active">⌂<br>Accueil</button>
-<button onclick="openModal('send')">↗<br>Envoyer</button>
-<button onclick="openModal('history')">▤<br>Historique</button>
-<button onclick="openModal('profile')">●<br>Profil</button>
-</nav>
+<script type="module">
 
-<div class="modal" id="modal">
-<div class="modal-content">
-<button class="close" onclick="closeModal()">×</button>
-<div id="modalBody"></div>
-</div>
-</div>
+import { supabase } from "./supabase.js";
 
-<script>
-let balance=25000;
-let transactions=[];
+const $ = id => document.getElementById(id);
 
-function format(n){
-return n.toLocaleString("fr-FR")+" FCFA";
+let mode = "login";
+
+function showMessage(message,type=""){
+ $("message").textContent=message;
+ $("message").className="message "+type;
 }
 
-function update(){
-document.getElementById("balance").innerHTML=
-format(balance);
-document.getElementById("wallet").textContent=
-format(balance);
+function setMode(newMode){
+ mode=newMode;
 
-let history=document.getElementById("history");
+ $("authTitle").textContent=
+ mode==="signup"?"Créer mon compte":"Bienvenue !";
 
-if(!transactions.length){
-history.innerHTML='<p class="notice">Aucune transaction pour le moment.</p>';
-return;
+ $("authDescription").textContent=
+ mode==="signup"?"Rejoignez IVOIRE PAY.":"Connectez-vous à votre espace.";
+
+ $("mainButton").textContent=
+ mode==="signup"?"Créer mon compte":"Se connecter";
+
+ $("switchButton").textContent=
+ mode==="signup"?"Déjà inscrit ? Se connecter":"Créer un compte";
+
+ $("nameField").classList.toggle("hidden",mode!=="signup");
+
+ $("password").autocomplete=
+ mode==="signup"?"new-password":"current-password";
+
+ showMessage("");
 }
 
-history.innerHTML=transactions.map(t=>`
-<div class="transaction">
-<span>${t.name}</span>
-<span class="amount negative">-${format(t.amount)}</span>
-</div>
-`).join("");
-}
-
-function openModal(type){
-let body=document.getElementById("modalBody");
-
-if(type==="send"){
-body.innerHTML=`
-<h3>Envoyer de l'argent</h3>
-<p>Simulation de transfert</p>
-<input id="phone" placeholder="Numéro fictif du destinataire">
-<input id="amount" type="number" placeholder="Montant en FCFA">
-<button class="primary" onclick="sendMoney()">Confirmer</button>
-`;
-}
-
-else if(type==="receive"){
-body.innerHTML=`
-<h3>Recevoir de l'argent</h3>
-<p>Votre compte de démonstration</p>
-<h2>IVOIRE PAY</h2>
-<p>Réception réelle désactivée.</p>
-`;
-}
-
-else if(type==="qr"){
-body.innerHTML=`
-<h3>Paiement QR</h3>
-<p>Fonction de démonstration à développer.</p>
-`;
-}
-
-else if(type==="history"){
-body.innerHTML=`
-<h3>Historique</h3>
-<p>Consultez vos opérations sur l'écran d'accueil.</p>
-`;
-}
-
-else{
-body.innerHTML=`
-<h3>Mon profil</h3>
-<p>Utilisateur de démonstration</p>
-<p>IVOIRE PAY</p>
-`;
-}
-
-document.getElementById("modal").style.display="flex";
-}
-
-function closeModal(){
-document.getElementById("modal").style.display="none";
-}
-
-function sendMoney(){
-let phone=document.getElementById("phone").value.trim();
-let amount=Number(document.getElementById("amount").value);
-
-if(!phone||!Number.isFinite(amount)||amount<=0){
-alert("Veuillez remplir correctement les champs.");
-return;
-}
-
-if(amount>balance){
-alert("Solde de démonstration insuffisant.");
-return;
-}
-
-balance-=amount;
-transactions.unshift({
-name:"Envoi simulé à "+phone,
-amount:amount
+$("switchButton").addEventListener("click",()=>{
+ setMode(mode==="login"?"signup":"login");
 });
 
-update();
-closeModal();
-alert("Simulation réussie ! Aucun argent réel transféré.");
+async function ensureProfile(user){
+ const {data,error}=await supabase
+  .from("profiles")
+  .select("display_name")
+  .eq("id",user.id)
+  .maybeSingle();
+
+ if(error) throw error;
+
+ if(!data){
+  const {error:insertError}=await supabase
+   .from("profiles")
+   .insert({
+    id:user.id,
+    display_name:user.user_metadata?.display_name || "Utilisateur"
+   });
+
+  if(insertError) throw insertError;
+
+  return user.user_metadata?.display_name || "Utilisateur";
+ }
+
+ return data.display_name;
 }
 
-update();
+async function openDashboard(user){
+ try{
+  const displayName=await ensureProfile(user);
+
+  $("username").textContent=displayName;
+  $("userEmail").textContent=user.email || "";
+
+  $("auth").classList.add("hidden");
+  $("dashboard").classList.remove("hidden");
+ }catch(error){
+  showMessage("Erreur de profil : "+error.message,"error");
+ }
+}
+
+$("mainButton").addEventListener("click",async()=>{
+ const email=$("email").value.trim();
+ const password=$("password").value;
+ const name=$("name").value.trim();
+
+ if(!email || !password){
+  showMessage("Remplissez tous les champs.","error");
+  return;
+ }
+
+ if(password.length<8){
+  showMessage("Utilisez au moins 8 caractères.","error");
+  return;
+ }
+
+ $("mainButton").disabled=true;
+ showMessage("Veuillez patienter...");
+
+ try{
+
+  if(mode==="signup"){
+
+   if(!name){
+    showMessage("Entrez votre nom.","error");
+    return;
+   }
+
+   const {data,error}=await supabase.auth.signUp({
+    email,
+    password,
+    options:{
+     data:{display_name:name}
+    }
+   });
+
+   if(error) throw error;
+
+   if(data.session){
+    await openDashboard(data.user);
+   }else{
+    showMessage(
+     "Inscription envoyée ! Consultez votre e-mail pour confirmer votre compte.",
+     "success"
+    );
+   }
+
+  }else{
+
+   const {data,error}=await supabase.auth.signInWithPassword({
+    email,password
+   });
+
+   if(error) throw error;
+
+   await openDashboard(data.user);
+  }
+
+ }catch(error){
+  showMessage(error.message,"error");
+ }finally{
+  $("mainButton").disabled=false;
+ }
+});
+
+$("logout").addEventListener("click",async()=>{
+ const {error}=await supabase.auth.signOut();
+
+ if(error){
+  alert(error.message);
+  return;
+ }
+
+ $("dashboard").classList.add("hidden");
+ $("auth").classList.remove("hidden");
+ setMode("login");
+});
+
+window.demo=function(type){
+ alert(type+" : démonstration uniquement. Aucun argent réel transféré.");
+};
+
+const {data:{session},error}=await supabase.auth.getSession();
+
+if(error){
+ showMessage(error.message,"error");
+}else if(session){
+ await openDashboard(session.user);
+}
+
+supabase.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_OUT"){
+  $("dashboard").classList.add("hidden");
+  $("auth").classList.remove("hidden");
+ }
+});
+
 </script>
 
 </body>
